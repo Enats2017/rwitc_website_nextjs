@@ -72,6 +72,11 @@
     margin: 0 auto;
 }
 
+/* Detail page: list se wider, taaki bade images fit ho sakein */
+.articlesContainerWide {
+    max-width: 1100px;
+}
+
 .articleCard {
     position: relative;
     background: #ffffff;
@@ -285,7 +290,7 @@
 
 .articleDetailCard {
     border-left-width: 5px;
-    padding: 34px 38px;
+    padding: 34px 24px;
     margin-bottom: 0;
 }
 
@@ -327,10 +332,22 @@
     margin: 0 0 16px;
 }
 
+/* ---- IMAGE: jaisi aayegi waisi dikhegi (natural size) ----
+   - width/height auto  => image apni asli size pe dikhegi
+   - max-width: 100%    => sirf tab shrink hogi jab card se badi ho
+   - !important         => editor ke inline width/height ko override karta hai
+   - height auto + width auto saath mein => aspect ratio kabhi nahi bigdegi */
 .articleBodyContent img {
-    max-width: 100%;
-    height: auto;
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
     border-radius: 10px;
+}
+
+/* Agar image <p> ke andar center ya align hai to wo bhi respect hoga */
+.articleBodyContent p img {
+    display: inline-block;
+    vertical-align: middle;
 }
 
 .articleBodyContent iframe,
@@ -356,7 +373,7 @@
     }
 
     .articleDetailCard {
-        padding: 28px 28px;
+        padding: 28px 20px;
     }
 }
 
@@ -396,7 +413,7 @@
     }
 
     .articleDetailCard {
-        padding: 22px 18px;
+        padding: 18px 12px;
     }
 
     .articleDetailTitle {

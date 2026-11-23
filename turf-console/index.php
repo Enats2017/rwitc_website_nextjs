@@ -1523,7 +1523,7 @@ $isLogoutMsg = (strpos($msg, "successfully logged out") !== false);
 
 
                     <a
-                        href="http://localhost:3000/officialcontact"
+                        href="https://www.rwitc.com/club/contactus.php"
                         target="_blank"
                         class="rwGetInTouch">
 

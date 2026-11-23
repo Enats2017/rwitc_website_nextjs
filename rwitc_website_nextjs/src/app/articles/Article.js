@@ -78,7 +78,7 @@ export default function Article() {
                     </div>
                 </div>
 
-                <div className="articlesContainer">
+                <div className="articlesContainer articlesContainerWide">
                     <button className="backToArticlesBtn" onClick={handleBack}>
                         <FaArrowLeft className="backToArticlesIcon" />
                         <span>Back to Articles</span>
