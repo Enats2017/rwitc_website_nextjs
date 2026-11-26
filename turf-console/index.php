@@ -94,7 +94,17 @@ if (isset($_SESSION['login_id']) || $q == "logout") {
 if ($q == "login-user") {
 
     try {
+        /* ADMIN IP ACCESS VALIDATION */
+        $clientIp = $_SERVER['REMOTE_ADDR'] ?? '';
 
+        if (
+            ADMIN_IP_RESTRICTION &&
+            !in_array($clientIp, ADMIN_ALLOWED_IPS, true)
+        ) {
+            http_response_code(403);
+
+            throw new Exception("ADMIN_IP_ACCESS_DENIED");
+        }
         $username = getParameterString('username', '', $db, true);
         $password = getParameterString('password', '', $db, true);
 
@@ -366,7 +376,8 @@ if ($q == "login-user") {
 
         $safeMessages = array(
             "Username and password are required.",
-            "Login failed. Incorrect username or password"
+            "Login failed. Incorrect username or password",
+            "ADMIN_IP_ACCESS_DENIED"
         );
 
         if (in_array($err->getMessage(), $safeMessages, true)) {
@@ -759,6 +770,45 @@ $isLogoutMsg = (strpos($msg, "successfully logged out") !== false);
             background: #fdeceb;
             color: #b3261e;
             border: 1px solid #f6c8c4;
+        }
+
+        /* ADMIN IP ACCESS DENIED ALERT */
+
+        .rwIpDenied {
+            background: #fff1f0;
+            border: 1px solid #f6c8c4;
+            border-left: 4px solid #b3261e;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 22px;
+            color: #99251f;
+        }
+
+        .rwIpDeniedTitle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 19px;
+            font-weight: 700;
+            color: #b3261e;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #f0c4c4;
+        }
+
+        .rwIpDeniedTitle i {
+            font-size: 22px;
+        }
+
+        .rwIpDenied p {
+            font-size: 13px;
+            line-height: 1.7;
+            font-weight: 500;
+            margin: 0 0 12px;
+        }
+
+        .rwIpDenied p:last-child {
+            margin-bottom: 0;
         }
 
         .rwAlertInfo {
@@ -1552,19 +1602,38 @@ $isLogoutMsg = (strpos($msg, "successfully logged out") !== false);
                 </p>
 
 
-                <?php if (!empty($msg)) { ?>
+                <?php if ($msg === 'ADMIN_IP_ACCESS_DENIED') { ?>
 
-                    <div
-                        class="rwAlert
-                    <?php
-                    echo $isSuccess
-                        ? 'rwAlertSuccess'
-                        : (
-                            $isLogoutMsg
-                            ? 'rwAlertInfo'
-                            : 'rwAlertError'
-                        );
-                    ?>">
+                    <div class="rwIpDenied" role="alert">
+
+                        <div class="rwIpDeniedTitle">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Access Denied</span>
+                        </div>
+
+                        <p>
+                            Access to the Admin Console is restricted to
+                            authorized office networks. Your current network
+                            is not permitted to access this application.
+                        </p>
+
+                        <p>
+                            Please connect from an approved office location
+                            or contact your system administrator if you
+                            require assistance.
+                        </p>
+
+                    </div>
+
+                <?php } elseif (!empty($msg)) { ?>
+
+                    <div class="rwAlert <?php
+                                        echo $isSuccess
+                                            ? 'rwAlertSuccess'
+                                            : ($isLogoutMsg
+                                                ? 'rwAlertInfo'
+                                                : 'rwAlertError');
+                                        ?>">
 
                         <?php echo $msg; ?>
 

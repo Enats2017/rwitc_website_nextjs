@@ -8,6 +8,15 @@ $db = new dbTool();
 date_default_timezone_set("Asia/Kolkata");
 define('CLUB_NAME', 'ROYAL WESTERN INDIA TURF CLUB.');
 define('CURRENT_SEASON', '');
+
+/* ADMIN IP ACCESS CONFIGURATION */
+define('ADMIN_IP_RESTRICTION', true);
+define('ADMIN_ALLOWED_IPS', [
+    // '::1',
+    '202.149.197.133',
+    '113.193.177.164',
+]);
+
 //print_r($_SERVER);
 //$base = 'C:/xampp/htdocs/rwitc_website/';//$_SERVER['DOCUMENT_ROOT'];
 // $base = '/var/www/html/rwitc_website/';//$_SERVER['DOCUMENT_ROOT'];
