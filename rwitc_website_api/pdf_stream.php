@@ -38,7 +38,29 @@ $config   = $registry[$type];
 $s3Folder = $config['s3_folder'];
 $typeSql  = $conn->real_escape_string($type);   // $type is already validated against the registry
 
-$result = $conn->query("SELECT file_url FROM club_menu_pdf WHERE id = " . $id . " AND `type` = '" . $typeSql . "' LIMIT 1");
+// $result = $conn->query("SELECT file_url FROM club_menu_pdf WHERE id = " . $id . " AND `type` = '" . $typeSql . "' LIMIT 1");
+// Working Group PDF is stored in organisation_management
+if ($type === 'working_group') {
+
+    $result = $conn->query("
+        SELECT file_name AS file_url
+        FROM organisation_management
+        WHERE id = " . $id . "
+        AND section = 'working_group'
+        AND `type` = 'file'
+        LIMIT 1
+    ");
+} else {
+
+    // All other PDFs are stored in club_menu_pdf
+    $result = $conn->query("
+        SELECT file_url
+        FROM club_menu_pdf
+        WHERE id = " . $id . "
+        AND `type` = '" . $typeSql . "'
+        LIMIT 1
+    ");
+}
 $row    = $result ? $result->fetch_assoc() : null;
 $conn->close();
 

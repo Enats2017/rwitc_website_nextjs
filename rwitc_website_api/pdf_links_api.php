@@ -36,21 +36,33 @@ $security = new ApiSecurity($handle, [
 ]);
 
 if (!$security->gate()) {
-    if (isset($conn)) { $conn->close(); }
-    if (is_resource($handle)) { fclose($handle); }
+    if (isset($conn)) {
+        $conn->close();
+    }
+    if (is_resource($handle)) {
+        fclose($handle);
+    }
     exit;
 }
 
 if ($_SERVER["REQUEST_METHOD"] !== "GET") {
     $security->respondError("Method not allowed", 405);
-    if (isset($conn)) { $conn->close(); }
-    if (is_resource($handle)) { fclose($handle); }
+    if (isset($conn)) {
+        $conn->close();
+    }
+    if (is_resource($handle)) {
+        fclose($handle);
+    }
     exit;
 }
 
 if ($security->serveCache("pdf_links_latest")) {
-    if (isset($conn)) { $conn->close(); }
-    if (is_resource($handle)) { fclose($handle); }
+    if (isset($conn)) {
+        $conn->close();
+    }
+    if (is_resource($handle)) {
+        fclose($handle);
+    }
     exit;
 }
 
@@ -61,7 +73,38 @@ try {
     foreach ($registry as $type => $config) {
 
         $typeSql = $conn->real_escape_string($type);
+        // ---------- Working Group: fetch from organisation_management ----------
+        if ($type === 'working_group') {
 
+            $result = $conn->query("
+        SELECT id, report_date AS `date`, file_name AS file_url
+        FROM organisation_management
+        WHERE section = 'working_group'
+        AND `type` = 'file'
+        ORDER BY report_date DESC, id DESC
+        LIMIT 1
+    ");
+
+            if ($result === false) {
+                throw new Exception($conn->error);
+            }
+
+            $row = $result->fetch_assoc();
+
+            if ($row && !empty($row['file_url'])) {
+
+                $links[$type] = [
+                    "id"        => (int)$row['id'],
+                    "date"      => $row['date'],
+                    "file_name" => pdfPublicFileName(
+                        $config,
+                        $row['file_url']
+                    )
+                ];
+            }
+
+            continue;
+        }
         // ---------- many entries: every entry becomes its own menu item ----------
         if (!empty($config['multiple'])) {
 
@@ -116,13 +159,15 @@ try {
     }
 
     $security->respondAndCache("pdf_links_latest", $links);
-
 } catch (Throwable $error) {
 
     $security->logLine("PDF_LINKS_API_ERROR | " . $error->getMessage());
     $security->respondError("Internal server error", 500);
-
 } finally {
-    if (isset($conn)) { $conn->close(); }
-    if (isset($handle) && is_resource($handle)) { fclose($handle); }
+    if (isset($conn)) {
+        $conn->close();
+    }
+    if (isset($handle) && is_resource($handle)) {
+        fclose($handle);
+    }
 }
